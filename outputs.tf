@@ -9,7 +9,7 @@ output "alarm_cpu_credit_balance_too_low" {
 }
 
 output "alarm_disk_queue_depth_too_high" {
-  value       = aws_cloudwatch_metric_alarm.disk_queue_depth_too_high
+  value       = try(aws_cloudwatch_metric_alarm.disk_queue_depth_too_high[0], null)
   description = "The CloudWatch Metric Alarm resource block for high Disk Queue Depth"
 }
 
@@ -19,7 +19,7 @@ output "alarm_disk_free_storage_space_too_low" {
 }
 
 output "alarm_disk_burst_balance_too_low" {
-  value       = aws_cloudwatch_metric_alarm.disk_burst_balance_too_low
+  value       = try(aws_cloudwatch_metric_alarm.disk_burst_balance_too_low[0], null)
   description = "The CloudWatch Metric Alarm resource block for low Disk Burst Balance"
 }
 
@@ -29,7 +29,7 @@ output "alarm_memory_freeable_too_low" {
 }
 
 output "alarm_memory_swap_usage_too_high" {
-  value       = aws_cloudwatch_metric_alarm.memory_swap_usage_too_high
+  value       = try(aws_cloudwatch_metric_alarm.memory_swap_usage_too_high[0], null)
   description = "The CloudWatch Metric Alarm resource block for high Memory Swap Usage"
 }
 

@@ -38,8 +38,25 @@ resource "aws_cloudwatch_metric_alarm" "cpu_credit_balance_too_low" {
   tags = var.tags
 }
 
+// State migrations for resources that changed from non-indexed to count-indexed
+moved {
+  from = aws_cloudwatch_metric_alarm.disk_queue_depth_too_high
+  to   = aws_cloudwatch_metric_alarm.disk_queue_depth_too_high[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.disk_burst_balance_too_low
+  to   = aws_cloudwatch_metric_alarm.disk_burst_balance_too_low[0]
+}
+
+moved {
+  from = aws_cloudwatch_metric_alarm.memory_swap_usage_too_high
+  to   = aws_cloudwatch_metric_alarm.memory_swap_usage_too_high[0]
+}
+
 // Disk Utilization
 resource "aws_cloudwatch_metric_alarm" "disk_queue_depth_too_high" {
+  count               = var.is_aurora ? 0 : 1
   alarm_name          = "${var.prefix}rds-${var.db_instance_id}-highDiskQueueDepth"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = var.evaluation_period
@@ -62,7 +79,7 @@ resource "aws_cloudwatch_metric_alarm" "disk_free_storage_space_too_low" {
   alarm_name          = "${var.prefix}rds-${var.db_instance_id}-lowFreeStorageSpace"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = var.evaluation_period
-  metric_name         = "FreeStorageSpace"
+  metric_name         = var.is_aurora ? "FreeLocalStorage" : "FreeStorageSpace"
   namespace           = "AWS/RDS"
   period              = var.statistic_period
   statistic           = "Average"
@@ -78,6 +95,7 @@ resource "aws_cloudwatch_metric_alarm" "disk_free_storage_space_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "disk_burst_balance_too_low" {
+  count               = var.is_aurora ? 0 : 1
   alarm_name          = "${var.prefix}rds-${var.db_instance_id}-lowEBSBurstBalance"
   comparison_operator = "LessThanThreshold"
   evaluation_periods  = var.evaluation_period
@@ -117,6 +135,7 @@ resource "aws_cloudwatch_metric_alarm" "memory_freeable_too_low" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "memory_swap_usage_too_high" {
+  count               = var.is_aurora ? 0 : 1
   alarm_name          = "${var.prefix}rds-${var.db_instance_id}-highSwapUsage"
   comparison_operator = "GreaterThanThreshold"
   evaluation_periods  = var.evaluation_period
