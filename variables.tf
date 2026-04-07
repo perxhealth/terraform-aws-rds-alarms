@@ -100,6 +100,12 @@ variable "tags" {
 }
 
 variable "db_instance_class" {
-  type      = string
+  type        = string
   description = "The rds instance class, e.g. db.t3.medium"
+}
+
+variable "is_aurora" {
+  type        = bool
+  default     = false
+  description = "Set to true for Aurora instances. Uses FreeLocalStorage metric instead of FreeStorageSpace, and disables alarms not applicable to Aurora (DiskQueueDepth, BurstBalance, SwapUsage)."
 }
